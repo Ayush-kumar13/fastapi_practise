@@ -40,3 +40,10 @@ def update_todo(todo_id:int,updated_todo:todo):
     return {
         'error':'no todo is presnet'
     }    
+@app.delete('/todos/{todo_id}')
+def delete_todo(todo_id:int):
+    for index,todo in enumerate(todos):
+        if todo==todo_id:
+            todos.pop(index)
+            return {'message':'data deleted'}
+    return {'error':'todo not found'}
