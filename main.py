@@ -1,31 +1,22 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-class schema(BaseModel):
+class loginDetails(BaseModel):
     name:str
-    id:int
+    userid:int
+    password:str
+class details(BaseModel):
+    name:str
+    userid:int
 
-users=[]
 
 app=FastAPI()
 
-@app.post('/users')
-def create_user(user:schema):
-    users.append(user)
+@app.get('/user', response_model=details)
+def get_user():
     return {
-        'message ':'craeted'
-        ,'data':user
-    }
-
-@app.put('/users/{user_id}')
-def updated_user(user_id:int,user:schema , notify:bool=False):
-    if user_id<len(users):
-        users[user_id]=user
-        return{
-            'mesage':'user updated',
-            'notify':notify,
-            'data':user
-        }
-    return{
-        'error':'user not found'
+        # yha details wla system ay 
+        # class asme honi chahaea exact whi scema nhi to intenal error aega 
+        'name':'raju',
+        'userid':1234
     }
