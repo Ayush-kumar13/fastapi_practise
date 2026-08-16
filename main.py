@@ -38,5 +38,5 @@ def update_todo(todo_id:int,updated_todo:todo):
                 'data':updated_todo
             }
     return {
-        'error':'not peresent'
+        'error':'no todo is presnet'
     }    
