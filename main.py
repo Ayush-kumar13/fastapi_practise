@@ -1,42 +1,31 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-class todo(BaseModel):
-    id:int
-    title:str
+user={}
 
 
-todos=[]
 app=FastAPI()
+class address(BaseModel):
+    district:str
+    zipcode:int
+    area:str
+    state:str
+class basic_info(BaseModel):
+    name:str
+    id:int
+    location:address
+    gender:str
 
-@app.post('/todos')
-def create_todo(Todo:todo):
-    todos.append(Todo)
-    return{
-        "data":todos
-    }
-
-@app.get('/todos')
-def get_todos():
-    return todos
 
 
-@app.get('/todo')
-def get_todo(todo_id:int ):
-    for todo in todos:
-        if todo.id==todo_id:           
-            return todo
-    return{"err":"no todo presnt "}
-
-@app.put('/todos/{todo_id}')
-def update_todo(todo_id:int,updated_todo:todo):
-    for index,todo in enumerate(todos):
-        if todo.id==todo_id:
-            todos[index]=updated_todo
-            return{
-                "message":"data updated",
-                'data':updated_todo
-            }
+@app.post('/details')
+def create_info(data:basic_info):
+    user.append(data)
     return {
-        'error':'not peresent'
-    }    
+        'Deatails':user
+    }   
+@app.get('/details')
+def get_data():
+    return{
+        'data':user
+    }
