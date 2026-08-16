@@ -46,4 +46,4 @@ def delete_todo(todo_id:int):
         if todo==todo_id:
             todos.pop(index)
             return {'message':'data deleted'}
-    return {'error':'todo not found'}
+    return {'error':'todo not found '}
