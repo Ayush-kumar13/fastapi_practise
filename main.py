@@ -1,22 +1,20 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-
-class loginDetails(BaseModel):
-    name:str
-    userid:int
-    password:str
-class details(BaseModel):
-    name:str
-    userid:int
-
+from fastapi import FastAPI , HTTPException, Depends , Header
 
 app=FastAPI()
 
-@app.get('/user', response_model=details)
-def get_user():
+def verify_token(token:str=Header(None)):
+    if token!="mytoken":
+        raise HTTPException (
+            status_code=401,
+            detail='unautorized'
+        )
+    return{
+        'user':'authorized user'
+    }
+
+@app.get('/user')
+def get(users=Depends(verify_token)):
     return {
-        # yha details wla system ay 
-        # class asme honi chahaea exact whi scema nhi to intenal error aega 
-        'name':'raju',
-        'userid':1234
+        'message':'secure data',
+        'user':users
     }
