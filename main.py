@@ -1,20 +1,21 @@
 from fastapi import FastAPI , HTTPException, Depends , Header ,Request
-import time
+import sqlite3
 app=FastAPI()
+conn=sqlite3.connect('test.db',check_same_thread=False)
+cursor=conn.cursor()
 
-@app.middleware('http')
-async def log_middleware(request:Request,call_next):
-    start_time=time.time()
-    response=await call_next(request)
-    prossesing_time=time.time()-start_time
-    print(f"path:{request.url.path}| time :{prossesing_time}")
-    return response
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS todos(
+        id INTEGER PRIMeRY KEY,
+        title TEXT,
+        Completed TEXT
+)
 
-# second middle ware  example 
+""")
+conn.commit()
 
-@app.middleware('http')
-async def my_middleware(request:Request,call_next):
-    print('request recieved')
-    response=await call_next(request)
-    print('response sent')
-    return response
+@app.get('/')
+def home():
+    return{
+        'mesage':'sqllite'
+    }
