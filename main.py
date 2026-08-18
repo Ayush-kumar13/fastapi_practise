@@ -1,77 +1,42 @@
-from fastapi import Depends, FastAPI
-from sqlalchemy import Column, Integer, String, create_engine
-from sqlalchemy.orm import Session, declarative_base, sessionmaker
+from fastapi import FastAPI ,Depends
+from sqlalchemy import Column ,Integer,String,create_engine
+from sqlalchemy.orm import declarative_base,Session,sessionmaker
 
-app = FastAPI()
+app=FastAPI()
 
-DATABASE_URL = "sqlite:///./test.db"
+DATABASE_URL='sqlite:///./test.db'
 
-engine = create_engine(
+engine=create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False},
+    connect_args={
+        'check_same_thread':False
+    }
 )
-
-SessionLocal = sessionmaker(bind=engine)
-Base = declarative_base()
-
+SessionLocal=sessionmaker(bind=engine)
+Base=declarative_base()
 
 class Todo(Base):
-    __tablename__ = "todos"
+    __tablename__='todos'
+    id=Column(Integer,primary_key=True,index=True)
+    title=Column(String)
+    completed=Column(String)
 
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String)
-
-
-Base.metadata.create_all(bind=engine)
-
-
+    
+Base.metadata.create_all(bind=engine)  
 def get_db():
-    db = SessionLocal()
-    try:
+    db=SessionLocal()
+    try :
         yield db
     finally:
         db.close()
-
-
-@app.get("/")
-def home(db: Session = Depends(get_db)):
-    return {"message": "db connected fine"}
-
-
-# engine = database connection setup
-# SessionLocal = database session banata hai
-# Depends(get_db) = FastAPI automatically database session provide karta hai
-
-
-# FastAPI
-#    ↓
-# / GET request
-#    ↓
-# home()
-#    ↓
-# Depends(get_db)
-#    ↓
-# SessionLocal()
-#    ↓
-# Database session
-#    ↓
-# db
-#    ↓
-# home() uses db
-#    ↓
-# db.close()
-
-
-
-# 1 Ye sab database ke saath kaam karne ke liye hain.
-
-# Simple meaning:
-
-# * Column → database table ka column
-# * Integer → number wala data
-# * String → text wala data
-# * create_engine → database se connection banata hai
-# * Session → database se baat karne ke liye
-# * declarative_base → table ka model/class banane ke liye
-# * sessionmaker → database sessions banane ke liye
-
+ 
+@app.post('/todos')
+def create_todo(title:str,db:Session=Depends(get_db)):
+    todo=Todo(title=title,completed="False")
+    db.add(todo)
+    db.commit()
+    db.refresh(todo)
+    return{
+        'message':'todo created',
+        'data':todo
+    }
