@@ -1,4 +1,4 @@
-from fastapi import FastAPI ,Depends
+from fastapi import FastAPI ,Depends,HTTPException
 from sqlalchemy import Column ,Integer,String,create_engine
 from sqlalchemy.orm import declarative_base,Session,sessionmaker
 
@@ -40,3 +40,21 @@ def create_todo(title:str,db:Session=Depends(get_db)):
         'message':'todo created',
         'data':todo
     }
+@app.get('/get_todos')
+def get_todos(db:Session=Depends(get_db)):
+    todos=db.query(Todo).all()
+    return {
+        'total':len(todos),
+        "data":todos
+    }
+
+@app.get('/get_todo/{todo_id}')
+def get_todo(todo_id:int,db:Session=Depends(get_db)):
+    todo=db.query(Todo).filter(Todo.id==todo_id).first()
+    if not todo:
+        raise HTTPException(
+            status_code=404,
+            detail='todo not found'
+        )
+    return todo
+#Todo.id==todo_int.first() Jo matching record mile, usme se pehla record de do.
