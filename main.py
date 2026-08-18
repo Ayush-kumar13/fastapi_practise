@@ -57,4 +57,29 @@ def get_todo(todo_id:int,db:Session=Depends(get_db)):
             detail='todo not found'
         )
     return todo
+
+@app.put('/update_todo')
+def update_todo(todo_id:int,Title:str,db:Session=(Depends(get_db))):
+    todo=db.query(Todo).filter(Todo.id==todo_id).first()
+    if not todo:
+        raise HTTPException(
+            status_code=404,
+            detail="todo not found"
+        )
+    todo.title = Title
+    db.commit()
+    db.refresh(todo)
+    return{
+        'mesage':'todo updated ',
+        'data': todo
+    }
+
+
+
+
+
+
+
+
+
 #Todo.id==todo_int.first() Jo matching record mile, usme se pehla record de do.
